@@ -8,7 +8,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./db_data:/var/lib/postgresql/data
+      - ./.docker/db_data:/var/lib/postgresql/data
     healthcheck: 
       test: ["CMD-SHELL", "pg_isready -U avito -d booking_db"]
       interval: 5s
@@ -26,3 +26,16 @@ services:
     depends_on:
       db:
         condition: service_healthy 
+  app:
+      build: .
+      ports:
+        - "8080:8080"  
+      environment:
+        - DATABASE_URL=postgres://avito:internships_is_cool@db:5432/booking_db?sslmode=disable
+        - LISTEN_ADDRESS=:8080
+        - JWT_SECRET=very-secret-key-123
+      depends_on:
+        db:
+          condition: service_healthy
+        migrate:
+          condition: service_completed_successfully
