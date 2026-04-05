@@ -25,7 +25,9 @@ func (r *ScheduleRepository) CreateSchedule(ctx context.Context, roomId api.Room
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+	    _ = tx.Rollback() 
+	}()
 
 	var exists bool
 	err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM rooms WHERE id = $1)", roomId).Scan(&exists)

@@ -25,16 +25,19 @@ func TestBusinessFlow_E2E(t *testing.T) {
 	}
 	defer db.Close()
 
-	db.Exec("TRUNCATE rooms, bookings, slots, schedules, users CASCADE")
+	_, err = db.Exec("TRUNCATE rooms, bookings, slots, schedules, users CASCADE")
+	assert.NoError(t, err)
     
-    db.Exec("INSERT INTO users (id, email, password_hash, role) VALUES ($1, $2, $3, $4)", AdminUUID, "admin@test.ru", "hash", "admin")
-    db.Exec("INSERT INTO users (id, email, password_hash, role) VALUES ($1, $2, $3, $4)", UserUUID, "user@test.ru", "hash", "user")
+	_, err = db.Exec("INSERT INTO users (id, email, password_hash, role) VALUES ($1, $2, $3, $4)", AdminUUID, "admin@test.ru", "hash", "admin")
+	assert.NoError(t, err)
+	_, err = db.Exec("INSERT INTO users (id, email, password_hash, role) VALUES ($1, $2, $3, $4)", UserUUID, "user@test.ru", "hash", "user")
+	assert.NoError(t, err)
 
 	jwtManager := jwt.NewJWTManager(cfg.JWTSecret)
 	roomRepo := repository.NewRoomRepository(db)
 	schedRepo := repository.NewScheduleRepository(db)
 	bookRepo := repository.NewBookingRepository(db)
-    slotRepo := repository.NewSlotRepository(db)
+	slotRepo := repository.NewSlotRepository(db)
 
 	srv := &Server{
 		Auth:     &AuthHandler{TokenGen: jwtManager},
@@ -66,7 +69,8 @@ func TestBusinessFlow_E2E(t *testing.T) {
 		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 
 		var res api.PostRoomsCreate201JSONResponse
-		json.NewDecoder(resp.Body).Decode(&res)
+		err = json.NewDecoder(resp.Body).Decode(&res)
+		assert.NoError(t, err)
 		roomID = res.Room.Id.String()
 	})
 
@@ -89,8 +93,9 @@ func TestBusinessFlow_E2E(t *testing.T) {
 		
 		resp, _ := http.DefaultClient.Do(req)
 		var slotsRes api.GetRoomsRoomIdSlotsList200JSONResponse
-		json.NewDecoder(resp.Body).Decode(&slotsRes)
-		
+		err = json.NewDecoder(resp.Body).Decode(&slotsRes)
+		assert.NoError(t, err)
+
 		slotID := (*slotsRes.Slots)[len(*slotsRes.Slots)-1].Id
 
 		bookBody := `{"slotId": "`+slotID.String()+`"}`
@@ -100,7 +105,8 @@ func TestBusinessFlow_E2E(t *testing.T) {
 
 		resp, _ = http.DefaultClient.Do(req)
 		var res api.PostBookingsCreate201JSONResponse
-		json.NewDecoder(resp.Body).Decode(&res)
+		err = json.NewDecoder(resp.Body).Decode(&res)
+		assert.NoError(t, err)
 		bookingID = res.Booking.Id.String()
 		assert.Equal(t, http.StatusCreated, resp.StatusCode)
 	})
@@ -113,7 +119,8 @@ func TestBusinessFlow_E2E(t *testing.T) {
 		assert.Equal(t, http.StatusOK, resp.StatusCode)
 		
 		var res api.GetBookingsMy200JSONResponse
-		json.NewDecoder(resp.Body).Decode(&res)
+		err = json.NewDecoder(resp.Body).Decode(&res)
+		assert.NoError(t, err)
 		assert.NotEmpty(t, *res.Bookings)
 	})
 

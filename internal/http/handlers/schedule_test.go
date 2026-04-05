@@ -91,7 +91,8 @@ func TestScheduleHandler_PostRoomsRoomIdScheduleCreate(t *testing.T) {
 			if s, ok := tc.body.(string); ok {
 				buf.WriteString(s)
 			} else {
-				json.NewEncoder(&buf).Encode(tc.body)
+				err := json.NewEncoder(&buf).Encode(tc.body)
+				assert.NoError(t, err)
 			}
 
 			req := httptest.NewRequest("POST", "/rooms/"+testRoomUUID.String()+"/schedule/create", &buf)

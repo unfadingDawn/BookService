@@ -43,5 +43,7 @@ func (h *AuthHandler) PostDummyLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(api.Token{Token: token})
+	if err := json.NewEncoder(w).Encode(api.Token{Token: token}); err != nil {
+		return 
+	}
 }

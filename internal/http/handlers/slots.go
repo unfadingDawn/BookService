@@ -27,7 +27,9 @@ func (h *SlotHandler) GetRoomsRoomIdSlotsList(w http.ResponseWriter, r *http.Req
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(api.GetRoomsRoomIdSlotsList200JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.GetRoomsRoomIdSlotsList200JSONResponse{
 		Slots: &slots,
-	})
+	}); err != nil {
+		return
+	}
 }

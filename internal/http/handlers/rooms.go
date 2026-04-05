@@ -37,9 +37,11 @@ func(h *RoomHandler) PostRoomsCreate(w http.ResponseWriter, r *http.Request){
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(api.PostRoomsCreate201JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.PostRoomsCreate201JSONResponse{
 		Room: room,
-	})
+	}); err != nil{
+		return
+	}
 	
 
 }
@@ -52,9 +54,11 @@ func (h *RoomHandler) GetRoomsList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(api.GetRoomsList200JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.GetRoomsList200JSONResponse{
 		Rooms: &rooms,
-	})
+	}); err != nil {
+		return
+	}
 }
 
 

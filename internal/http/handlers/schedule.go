@@ -41,5 +41,7 @@ func (h *ScheduleHandler) PostRoomsRoomIdScheduleCreate(w http.ResponseWriter, r
 	}
 
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]interface{}{"status": "success"})
+	if err := json.NewEncoder(w).Encode(map[string]interface{}{"status": "success"}); err != nil{
+		return
+	}
 }

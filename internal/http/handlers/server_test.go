@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"booking-service/internal/http/api"
+	"booking-service/internal/http/middleware"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 )
@@ -44,13 +45,13 @@ func TestServer_Delegation(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	t.Run("PostDummyLogin", func(t *testing.T) {
-		req := httptest.NewRequest("POST", "/dummyLogin", strings.NewReader(`{"role":"admin"}`))
+		req := httptest.NewRequest("POST", "/dummyLogin", strings.NewReader(`{middleware.RoleKey:"admin"}`))
 		srv.PostDummyLogin(w, req)
 	})
 
 	t.Run("PostRoomsCreate", func(t *testing.T) {
 		req := httptest.NewRequest("POST", "/rooms/create", strings.NewReader(`{"name":"test"}`))
-		ctx := context.WithValue(req.Context(), "role", "admin") 
+		ctx := context.WithValue(req.Context(), middleware.RoleKey, "admin") 
 		srv.PostRoomsCreate(w, req.WithContext(ctx))
 	})
 
@@ -61,7 +62,7 @@ func TestServer_Delegation(t *testing.T) {
 
 	t.Run("PostRoomsRoomIdScheduleCreate", func(t *testing.T) {
 		req := httptest.NewRequest("POST", "/", strings.NewReader(`{"startTime":"09:00","endTime":"10:00","daysOfWeek":[1]}`))
-		ctx := context.WithValue(req.Context(), "role", "admin")
+		ctx := context.WithValue(req.Context(), middleware.RoleKey, "admin")
 		srv.PostRoomsRoomIdScheduleCreate(w, req.WithContext(ctx), testID)
 	})
 
@@ -72,25 +73,25 @@ func TestServer_Delegation(t *testing.T) {
 
 	t.Run("PostBookingsCreate", func(t *testing.T) {
 		req := httptest.NewRequest("POST", "/", strings.NewReader(`{"slotId":"`+testID.String()+`"}`))
-		ctx := context.WithValue(req.Context(), "role", "user")
+		ctx := context.WithValue(req.Context(), middleware.RoleKey, "user")
 		srv.PostBookingsCreate(w, req.WithContext(ctx))
 	})
 
 	t.Run("GetBookingsList", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "/", nil)
-		ctx := context.WithValue(req.Context(), "role", "admin")
+		ctx := context.WithValue(req.Context(), middleware.RoleKey, "admin")
 		srv.GetBookingsList(w, req.WithContext(ctx), api.GetBookingsListParams{})
 	})
 
 	t.Run("GetBookingsMy", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "/", nil)
-		ctx := context.WithValue(req.Context(), "role", "user")
+		ctx := context.WithValue(req.Context(), middleware.RoleKey, "user")
 		srv.GetBookingsMy(w, req.WithContext(ctx))
 	})
 
 	t.Run("PostBookingsBookingIdCancel", func(t *testing.T) {
 		req := httptest.NewRequest("POST", "/", nil)
-		ctx := context.WithValue(req.Context(), "role", "user")
+		ctx := context.WithValue(req.Context(), middleware.RoleKey, "user")
 		srv.PostBookingsBookingIdCancel(w, req.WithContext(ctx), testID)
 	})
 }

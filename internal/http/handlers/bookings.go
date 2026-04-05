@@ -53,9 +53,11 @@ func (h *BookingHandler) PostBookingsCreate(w http.ResponseWriter, r *http.Reque
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(api.PostBookingsCreate201JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.PostBookingsCreate201JSONResponse{
 		Booking: booking,
-	})
+	}); err != nil {
+		return
+	}
 }
 
 func (h *BookingHandler) GetBookingsList(w http.ResponseWriter, r *http.Request, params api.GetBookingsListParams) {
@@ -82,14 +84,16 @@ func (h *BookingHandler) GetBookingsList(w http.ResponseWriter, r *http.Request,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(api.GetBookingsList200JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.GetBookingsList200JSONResponse{
 		Bookings: &bookings,
 		Pagination: &api.Pagination{
 			Page:     page,
 			PageSize: pageSize,
 			Total:    total,
 		},
-	})
+	}); err != nil {
+		return
+	} 
 }
 
 func (h *BookingHandler) GetBookingsMy(w http.ResponseWriter, r *http.Request) {
@@ -108,9 +112,11 @@ func (h *BookingHandler) GetBookingsMy(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(api.GetBookingsMy200JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.GetBookingsMy200JSONResponse{
 		Bookings: &bookings,
-	})
+	}); err != nil {
+		return
+	}
 }
 
 func (h *BookingHandler) PostBookingsBookingIdCancel(w http.ResponseWriter, r *http.Request, bookingId api.BookingIdPath) {
@@ -138,7 +144,9 @@ func (h *BookingHandler) PostBookingsBookingIdCancel(w http.ResponseWriter, r *h
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(api.PostBookingsBookingIdCancel200JSONResponse{
+	if err := json.NewEncoder(w).Encode(api.PostBookingsBookingIdCancel200JSONResponse{
 		Booking: booking,
-	})
+	}); err != nil {
+		return
+	}
 }
