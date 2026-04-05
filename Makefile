@@ -16,6 +16,9 @@ cover:
 lint:
 	golangci-lint run ./...
 
+seed:
+	go run internal/cmd/seed/main.go
+
 help:
 	@echo "Commands:"
 	@echo "  make up         - Start docker containers"
