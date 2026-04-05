@@ -1,0 +1,6 @@
+with-expecter: true 
+inpackage: true
+recursive: true
+all: true
+exclude:
+  - internal/http/api
