@@ -16,6 +16,15 @@ type RoomHandler struct {
 	Room RoomRepository
 }
 
+// PostRoomsCreate
+// @Summary      Создать переговорку
+// @Tags         Rooms
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        body body api.PostRoomsCreateJSONRequestBody true "Данные комнаты"
+// @Success      201 {object} api.PostRoomsCreate201JSONResponse
+// @Router       /rooms/create [post]
 func(h *RoomHandler) PostRoomsCreate(w http.ResponseWriter, r *http.Request){
 	role, ok := r.Context().Value(middleware.RoleKey).(string)
 	
@@ -46,6 +55,13 @@ func(h *RoomHandler) PostRoomsCreate(w http.ResponseWriter, r *http.Request){
 
 }
 
+// GetRoomsList
+// @Summary      Список всех переговорок
+// @Tags         Rooms
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} api.GetRoomsList200JSONResponse
+// @Router       /rooms/list [get]
 func (h *RoomHandler) GetRoomsList(w http.ResponseWriter, r *http.Request) {
 	rooms, err := h.Room.GetAll(r.Context())
 	if err != nil {

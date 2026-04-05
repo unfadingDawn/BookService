@@ -27,6 +27,15 @@ const (
 	UserUUID  = "3e4666bf-d5e5-4aa7-b8ce-cefe41c79412"
 )
 
+// PostDummyLogin
+// @Summary      Тестовый вход
+// @Description  Возвращает фиксированный UUID и токен для выбранной роли
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body body api.PostDummyLoginJSONRequestBody true "Данные входа"
+// @Success      200 {object} api.Token
+// @Router       /dummyLogin [post]
 func (h *AuthHandler) PostDummyLogin(w http.ResponseWriter, r *http.Request) {
 	var req api.PostDummyLoginJSONRequestBody
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -56,6 +65,15 @@ func (h *AuthHandler) PostDummyLogin(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// PostRegister
+// @Summary      Регистрация пользователя
+// @Description  Создает нового пользователя с хешированным паролем
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body body api.PostRegisterJSONRequestBody true "Данные регистрации"
+// @Success      201 {object} api.PostRegister201JSONResponse
+// @Router       /register [post]
 func (h *AuthHandler) PostRegister(w http.ResponseWriter, r *http.Request) {
 	var req api.PostRegisterJSONRequestBody
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -75,6 +93,15 @@ func (h *AuthHandler) PostRegister(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(api.PostRegister201JSONResponse{User: user})
 }
 
+// PostLogin
+// @Summary      Вход по email
+// @Description  Проверяет пароль и выдает JWT
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body body api.PostLoginJSONRequestBody true "Данные входа"
+// @Success      200 {object} api.Token
+// @Router       /login [post]
 func (h *AuthHandler) PostLogin(w http.ResponseWriter, r *http.Request) {
 	var req api.PostLoginJSONRequestBody
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

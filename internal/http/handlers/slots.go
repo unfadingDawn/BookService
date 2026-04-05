@@ -17,6 +17,16 @@ type SlotHandler struct {
 	Repo SlotRepository
 }
 
+// GetRoomsRoomIdSlotsList
+// @Summary      Список доступных слотов
+// @Description  Возвращает свободные 30-минутные интервалы на выбранную дату
+// @Tags         Slots
+// @Security     BearerAuth
+// @Param        roomId path string true "ID переговорки"
+// @Param        date query string true "Дата (YYYY-MM-DD)"
+// @Produce      json
+// @Success      200 {object} api.GetRoomsRoomIdSlotsList200JSONResponse
+// @Router       /rooms/{roomId}/slots/list [get]
 func (h *SlotHandler) GetRoomsRoomIdSlotsList(w http.ResponseWriter, r *http.Request, roomId api.RoomIdPath, params api.GetRoomsRoomIdSlotsListParams) {
 	searchDate := params.Date.Time
 

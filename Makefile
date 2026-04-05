@@ -19,6 +19,9 @@ lint:
 seed:
 	go run internal/cmd/seed/main.go
 
+swagger:
+	swag init -g internal/cmd/main.go --parseDependency --parseInternal
+
 help:
 	@echo "Commands:"
 	@echo "  make up         - Start docker containers"

@@ -11,11 +11,23 @@ import (
 	"booking-service/internal/pkg/jwt"
 	"booking-service/internal/http/handlers"
 	"booking-service/internal/http/middleware"
+	_ "booking-service/docs"
+	httpSwagger "github.com/swaggo/http-swagger"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 )
 
+// @title           Booking-service
+// @version         1.0
+// @description     Сервис бронирования переговорок. Реализованы регистрация, авторизация, генерация слотов и внешние ссылки на конференции.
+// @host            localhost:8080
+// @BasePath        /
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Введите токен в формате: Bearer <JWT_TOKEN>
 func main() {
 	cfg := config.Load()
 
@@ -61,6 +73,7 @@ func main() {
 	r.Post("/dummyLogin", authHandler.PostDummyLogin)
 	r.Post("/register", authHandler.PostRegister)
 	r.Post("/login", authHandler.PostLogin)
+	r.Get("/swagger/*", httpSwagger.WrapHandler)
 
 
 	

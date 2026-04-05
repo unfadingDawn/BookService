@@ -23,6 +23,16 @@ type BookingHandler struct {
 	ConfSrv  conference.ConferenceService
 }
 
+// PostBookingsCreate
+// @Summary      Забронировать слот
+// @Description  Создает бронь на выбранный слот. Можно запросить ссылку на конференцию.
+// @Tags         Bookings
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        body body api.PostBookingsCreateJSONRequestBody true "ID слота и флаг ссылки"
+// @Success      201 {object} api.PostBookingsCreate201JSONResponse
+// @Router       /bookings/create [post]
 func (h *BookingHandler) PostBookingsCreate(w http.ResponseWriter, r *http.Request) {
 
 	role, ok := r.Context().Value(middleware.RoleKey).(string)
@@ -73,6 +83,14 @@ func (h *BookingHandler) PostBookingsCreate(w http.ResponseWriter, r *http.Reque
 	}
 }
 
+// GetBookingsList
+// @Summary      Все бронирования (Admin)
+// @Tags         Bookings
+// @Security     BearerAuth
+// @Param        page query int false "Страница"
+// @Param        pageSize query int false "Размер"
+// @Success      200 {object} api.GetBookingsList200JSONResponse
+// @Router       /bookings/list [get]
 func (h *BookingHandler) GetBookingsList(w http.ResponseWriter, r *http.Request, params api.GetBookingsListParams) {
 	role, ok := r.Context().Value(middleware.RoleKey).(string)
 	if !ok || role != "admin" {
@@ -109,6 +127,13 @@ func (h *BookingHandler) GetBookingsList(w http.ResponseWriter, r *http.Request,
 	} 
 }
 
+// GetBookingsMy
+// @Summary      Мои бронирования (User)
+// @Description  Возвращает только будущие брони текущего пользователя
+// @Tags         Bookings
+// @Security     BearerAuth
+// @Success      200 {object} api.GetBookingsMy200JSONResponse
+// @Router       /bookings/my [get]
 func (h *BookingHandler) GetBookingsMy(w http.ResponseWriter, r *http.Request) {
 	role, ok := r.Context().Value(middleware.RoleKey).(string)
 	if !ok || role != "user" {
@@ -132,6 +157,14 @@ func (h *BookingHandler) GetBookingsMy(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// PostBookingsBookingIdCancel
+// @Summary      Отменить бронирование
+// @Description  Идемпотентная операция отмены своей брони
+// @Tags         Bookings
+// @Security     BearerAuth
+// @Param        bookingId path string true "ID бронирования"
+// @Success      200 {object} api.PostBookingsBookingIdCancel200JSONResponse
+// @Router       /bookings/{bookingId}/cancel [post]
 func (h *BookingHandler) PostBookingsBookingIdCancel(w http.ResponseWriter, r *http.Request, bookingId api.BookingIdPath) {
 	role, ok := r.Context().Value(middleware.RoleKey).(string)
 	if !ok || role != "user" {

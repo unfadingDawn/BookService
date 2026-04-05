@@ -1,0 +1,461 @@
+basePath: /
+definitions:
+  booking-service_internal_http_api.Booking:
+    properties:
+      conferenceLink:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      slotId:
+        type: string
+      status:
+        $ref: '#/definitions/booking-service_internal_http_api.BookingStatus'
+      userId:
+        type: string
+    type: object
+  booking-service_internal_http_api.BookingStatus:
+    enum:
+    - active
+    - cancelled
+    type: string
+    x-enum-varnames:
+    - Active
+    - Cancelled
+  booking-service_internal_http_api.GetBookingsList200JSONResponse:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/booking-service_internal_http_api.Booking'
+        type: array
+      pagination:
+        $ref: '#/definitions/booking-service_internal_http_api.Pagination'
+    type: object
+  booking-service_internal_http_api.GetBookingsMy200JSONResponse:
+    properties:
+      bookings:
+        items:
+          $ref: '#/definitions/booking-service_internal_http_api.Booking'
+        type: array
+    type: object
+  booking-service_internal_http_api.GetRoomsList200JSONResponse:
+    properties:
+      rooms:
+        items:
+          $ref: '#/definitions/booking-service_internal_http_api.Room'
+        type: array
+    type: object
+  booking-service_internal_http_api.GetRoomsRoomIdSlotsList200JSONResponse:
+    properties:
+      slots:
+        items:
+          $ref: '#/definitions/booking-service_internal_http_api.Slot'
+        type: array
+    type: object
+  booking-service_internal_http_api.Pagination:
+    properties:
+      page:
+        description: Page Текущая страница (начиная с 1)
+        type: integer
+      pageSize:
+        description: PageSize Размер страницы
+        type: integer
+      total:
+        description: Total Общее количество записей
+        type: integer
+    type: object
+  booking-service_internal_http_api.PostBookingsBookingIdCancel200JSONResponse:
+    properties:
+      booking:
+        $ref: '#/definitions/booking-service_internal_http_api.Booking'
+    type: object
+  booking-service_internal_http_api.PostBookingsCreate201JSONResponse:
+    properties:
+      booking:
+        $ref: '#/definitions/booking-service_internal_http_api.Booking'
+    type: object
+  booking-service_internal_http_api.PostBookingsCreateJSONRequestBody:
+    properties:
+      createConferenceLink:
+        type: boolean
+      slotId:
+        type: string
+    type: object
+  booking-service_internal_http_api.PostDummyLoginJSONBodyRole:
+    enum:
+    - admin
+    - user
+    type: string
+    x-enum-varnames:
+    - PostDummyLoginJSONBodyRoleAdmin
+    - PostDummyLoginJSONBodyRoleUser
+  booking-service_internal_http_api.PostDummyLoginJSONRequestBody:
+    properties:
+      role:
+        $ref: '#/definitions/booking-service_internal_http_api.PostDummyLoginJSONBodyRole'
+    type: object
+  booking-service_internal_http_api.PostLoginJSONRequestBody:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  booking-service_internal_http_api.PostRegister201JSONResponse:
+    properties:
+      user:
+        $ref: '#/definitions/booking-service_internal_http_api.User'
+    type: object
+  booking-service_internal_http_api.PostRegisterJSONBodyRole:
+    enum:
+    - admin
+    - user
+    type: string
+    x-enum-varnames:
+    - PostRegisterJSONBodyRoleAdmin
+    - PostRegisterJSONBodyRoleUser
+  booking-service_internal_http_api.PostRegisterJSONRequestBody:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      role:
+        $ref: '#/definitions/booking-service_internal_http_api.PostRegisterJSONBodyRole'
+    type: object
+  booking-service_internal_http_api.PostRoomsCreate201JSONResponse:
+    properties:
+      room:
+        $ref: '#/definitions/booking-service_internal_http_api.Room'
+    type: object
+  booking-service_internal_http_api.PostRoomsCreateJSONRequestBody:
+    properties:
+      capacity:
+        type: integer
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  booking-service_internal_http_api.Room:
+    properties:
+      capacity:
+        type: integer
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  booking-service_internal_http_api.Schedule:
+    properties:
+      daysOfWeek:
+        description: DaysOfWeek 1=Пн .. 7=Вс, дни доступности. Каждое значение должно
+          быть в диапазоне 1–7.
+        items:
+          type: integer
+        type: array
+      endTime:
+        description: EndTime Время окончания (HH:MM) в рамках дня. Интерпретируется
+          как UTC.
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      startTime:
+        description: StartTime Время начала (HH:MM) в рамках дня. Интерпретируется
+          как UTC.
+        type: string
+    type: object
+  booking-service_internal_http_api.Slot:
+    properties:
+      end:
+        description: End Время окончания слота в UTC (ISO 8601, например 2024-06-10T09:30:00Z)
+        type: string
+      id:
+        type: string
+      roomId:
+        type: string
+      start:
+        description: Start Время начала слота в UTC (ISO 8601, например 2024-06-10T09:00:00Z)
+        type: string
+    type: object
+  booking-service_internal_http_api.Token:
+    properties:
+      token:
+        description: Token JWT для заголовка Authorization Bearer
+        type: string
+    type: object
+  booking-service_internal_http_api.User:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      role:
+        $ref: '#/definitions/booking-service_internal_http_api.UserRole'
+    type: object
+  booking-service_internal_http_api.UserRole:
+    enum:
+    - admin
+    - user
+    type: string
+    x-enum-varnames:
+    - UserRoleAdmin
+    - UserRoleUser
+host: localhost:8080
+info:
+  contact: {}
+  description: Сервис бронирования переговорок. Реализованы регистрация, авторизация,
+    генерация слотов и внешние ссылки на конференции.
+  title: Booking-service
+  version: "1.0"
+paths:
+  /bookings/{bookingId}/cancel:
+    post:
+      description: Идемпотентная операция отмены своей брони
+      parameters:
+      - description: ID бронирования
+        in: path
+        name: bookingId
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.PostBookingsBookingIdCancel200JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Отменить бронирование
+      tags:
+      - Bookings
+  /bookings/create:
+    post:
+      consumes:
+      - application/json
+      description: Создает бронь на выбранный слот. Можно запросить ссылку на конференцию.
+      parameters:
+      - description: ID слота и флаг ссылки
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/booking-service_internal_http_api.PostBookingsCreateJSONRequestBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.PostBookingsCreate201JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Забронировать слот
+      tags:
+      - Bookings
+  /bookings/list:
+    get:
+      parameters:
+      - description: Страница
+        in: query
+        name: page
+        type: integer
+      - description: Размер
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.GetBookingsList200JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Все бронирования (Admin)
+      tags:
+      - Bookings
+  /bookings/my:
+    get:
+      description: Возвращает только будущие брони текущего пользователя
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.GetBookingsMy200JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Мои бронирования (User)
+      tags:
+      - Bookings
+  /dummyLogin:
+    post:
+      consumes:
+      - application/json
+      description: Возвращает фиксированный UUID и токен для выбранной роли
+      parameters:
+      - description: Данные входа
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/booking-service_internal_http_api.PostDummyLoginJSONRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.Token'
+      summary: Тестовый вход
+      tags:
+      - Auth
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Проверяет пароль и выдает JWT
+      parameters:
+      - description: Данные входа
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/booking-service_internal_http_api.PostLoginJSONRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.Token'
+      summary: Вход по email
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Создает нового пользователя с хешированным паролем
+      parameters:
+      - description: Данные регистрации
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/booking-service_internal_http_api.PostRegisterJSONRequestBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.PostRegister201JSONResponse'
+      summary: Регистрация пользователя
+      tags:
+      - Auth
+  /rooms/{roomId}/schedule/create:
+    post:
+      description: Создает расписание и автоматически генерирует слоты на 14 дней
+        вперед
+      parameters:
+      - description: ID переговорки
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Параметры расписания
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/booking-service_internal_http_api.Schedule'
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Настроить расписание комнаты
+      tags:
+      - Schedules
+  /rooms/{roomId}/slots/list:
+    get:
+      description: Возвращает свободные 30-минутные интервалы на выбранную дату
+      parameters:
+      - description: ID переговорки
+        in: path
+        name: roomId
+        required: true
+        type: string
+      - description: Дата (YYYY-MM-DD)
+        in: query
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.GetRoomsRoomIdSlotsList200JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Список доступных слотов
+      tags:
+      - Slots
+  /rooms/create:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные комнаты
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/booking-service_internal_http_api.PostRoomsCreateJSONRequestBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.PostRoomsCreate201JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать переговорку
+      tags:
+      - Rooms
+  /rooms/list:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/booking-service_internal_http_api.GetRoomsList200JSONResponse'
+      security:
+      - BearerAuth: []
+      summary: Список всех переговорок
+      tags:
+      - Rooms
+securityDefinitions:
+  BearerAuth:
+    description: 'Введите токен в формате: Bearer <JWT_TOKEN>'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
