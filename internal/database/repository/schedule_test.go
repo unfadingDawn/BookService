@@ -108,3 +108,18 @@ func TestCalculateSlots(t *testing.T) {
 		})
 	}
 }
+
+func TestCalculateSlots_ExtraErrors(t *testing.T) {
+    startDate := time.Now()
+    
+    t.Run("Invalid Start Time Format", func(t *testing.T) {
+        _, err := CalculateSlots([]int{1}, "invalid", "10:00", startDate, 1)
+        assert.Error(t, err)
+    })
+
+    t.Run("Invalid End Time Format", func(t *testing.T) {
+        _, err := CalculateSlots([]int{1}, "09:00", "bad", startDate, 1)
+        assert.Error(t, err)
+    })
+}
+

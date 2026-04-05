@@ -18,6 +18,7 @@ func TestServer_Delegation(t *testing.T) {
 	schedMock := NewMockScheduleRepository(t)
 	slotMock := NewMockSlotRepository(t)
 	bookMock := NewMockBookingRepository(t)
+	userMock := NewMockUserRepository(t)
 
 	authMock.On("GenerateToken", mock.Anything, mock.Anything).Return("token", nil).Maybe()
 	
@@ -34,7 +35,7 @@ func TestServer_Delegation(t *testing.T) {
 	bookMock.On("Cancel", mock.Anything, mock.Anything, mock.Anything).Return(&api.Booking{}, nil).Maybe()
 
 	srv := &Server{
-		Auth:     &AuthHandler{TokenGen: authMock},
+		Auth:     &AuthHandler{TokenGen: authMock, Repo: userMock},
 		Room:     &RoomHandler{Room: roomMock},
 		Schedule: &ScheduleHandler{Repo: schedMock},
 		Slot:    &SlotHandler{Repo: slotMock},
@@ -93,5 +94,20 @@ func TestServer_Delegation(t *testing.T) {
 		req := httptest.NewRequest("POST", "/", nil)
 		ctx := context.WithValue(req.Context(), middleware.RoleKey, "user")
 		srv.PostBookingsBookingIdCancel(w, req.WithContext(ctx), testID)
+	})
+	t.Run("PostRegister", func(t *testing.T) {
+		userMock.On("Create", mock.Anything, mock.Anything, mock.Anything, mock.Anything).
+			Return(&api.User{}, nil).Maybe()
+		
+		req := httptest.NewRequest("POST", "/register", strings.NewReader(`{"email":"t@t.ru","password":"123","role":"user"}`))
+		srv.PostRegister(w, req)
+	})
+
+	t.Run("PostLogin", func(t *testing.T) {
+		userMock.On("GetByEmail", mock.Anything, mock.Anything).
+			Return("id", "role", "hash", nil).Maybe()
+		
+		req := httptest.NewRequest("POST", "/login", strings.NewReader(`{"email":"t@t.ru","password":"123"}`))
+		srv.PostLogin(w, req)
 	})
 }

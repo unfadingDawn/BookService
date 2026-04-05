@@ -10,6 +10,7 @@ require (
 	github.com/lib/pq v1.12.3
 	github.com/oapi-codegen/runtime v1.3.1
 	github.com/stretchr/testify v1.9.0
+	golang.org/x/crypto v0.32.0
 )
 
 require (

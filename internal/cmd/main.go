@@ -55,8 +55,11 @@ func main() {
 		api.HandlerFromMux(serverWrapper, r)
 	})
 	jwtManager := jwt.NewJWTManager(cfg.JWTSecret)
-	authHandler := &handlers.AuthHandler{TokenGen: jwtManager}
+	userRepo := repository.NewUserRepository(db)
+	authHandler := &handlers.AuthHandler{TokenGen: jwtManager, Repo: userRepo}
 	r.Post("/dummyLogin", authHandler.PostDummyLogin)
+	r.Post("/register", authHandler.PostRegister)
+	r.Post("/login", authHandler.PostLogin)
 
 
 	

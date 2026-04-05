@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"strings"
 
 	"booking-service/internal/http/api"
 	"booking-service/internal/http/middleware"
@@ -141,6 +142,15 @@ func TestRoomHandler_GetRoomsList(t *testing.T) {
 
 		assert.Equal(t, http.StatusInternalServerError, w.Code)
 	})
+}
+
+func TestRoomHandler_PostRoomsCreate_InvalidJSON(t *testing.T) {
+	h := &RoomHandler{}
+	req := httptest.NewRequest("POST", "/", strings.NewReader(`{invalid json`))
+	ctx := context.WithValue(req.Context(), middleware.RoleKey, "admin")
+	w := httptest.NewRecorder()
+	h.PostRoomsCreate(w, req.WithContext(ctx))
+	assert.Equal(t, 400, w.Code)
 }
 
 func ptr[T any](v T) *T {

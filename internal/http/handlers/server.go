@@ -49,3 +49,13 @@ func (s *Server) GetBookingsMy(w http.ResponseWriter, r *http.Request) {
 func (s *Server) PostBookingsBookingIdCancel(w http.ResponseWriter, r *http.Request, bookingId api.BookingIdPath) {
 	s.Booking.PostBookingsBookingIdCancel(w, r, bookingId)
 }
+
+func (s *Server) PostRegister(w http.ResponseWriter, r *http.Request) {
+	s.Auth.PostRegister(w, r)
+}
+
+func (s *Server) PostLogin(w http.ResponseWriter, r *http.Request) {
+	s.Auth.PostLogin(w, r)
+}
+
+

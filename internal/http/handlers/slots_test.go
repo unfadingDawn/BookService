@@ -89,3 +89,19 @@ func TestSlotHandler_GetRoomsRoomIdSlotsList(t *testing.T) {
 		})
 	}
 }
+
+func TestSlotHandler_GetRoomsRoomIdSlotsList_DBError(t *testing.T) {
+    mockRepo := NewMockSlotRepository(t)
+    h := &SlotHandler{Repo: mockRepo}
+    
+    testID := uuid.New()
+    mockRepo.On("GetAvailableSlots", mock.Anything, mock.Anything, mock.Anything).
+        Return(nil, errors.New("db crash"))
+
+    req := httptest.NewRequest("GET", "/", nil)
+    w := httptest.NewRecorder()
+    
+    h.GetRoomsRoomIdSlotsList(w, req, testID, api.GetRoomsRoomIdSlotsListParams{})
+    
+    assert.Equal(t, 500, w.Code)
+}

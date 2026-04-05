@@ -14,6 +14,7 @@ import (
 	"booking-service/internal/http/middleware"
 	"booking-service/internal/http/api"
 	"booking-service/internal/pkg/jwt"
+	"github.com/go-chi/chi/v5"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -21,7 +22,7 @@ func TestBusinessFlow_E2E(t *testing.T) {
 	cfg := config.Load()
 	db, err := database.New(cfg.DatabaseURL)
 	if err != nil {
-		t.Skip("Propably no DB in CI, skipping E2E") // Чтобы тесты не падали без базы
+		t.Skip("Propably no DB in CI, skipping E2E") 
 	}
 	defer db.Close()
 
@@ -43,13 +44,13 @@ func TestBusinessFlow_E2E(t *testing.T) {
 		Auth:     &AuthHandler{TokenGen: jwtManager},
 		Room:     &RoomHandler{Room: roomRepo},
 		Schedule: &ScheduleHandler{Repo: schedRepo},
-        Booking:  &BookingHandler{Repo: bookRepo},
-        Slot:    &SlotHandler{Repo: slotRepo},
+		Booking:  &BookingHandler{Repo: bookRepo},
+		Slot:    &SlotHandler{Repo: slotRepo},
 	}
 	baseHandler := api.Handler(srv)
 
 	protectedHandler := middleware.Auth(cfg.JWTSecret)(baseHandler)
-
+	
 	ts := httptest.NewServer(protectedHandler)
 	defer ts.Close()
 
@@ -143,5 +144,81 @@ func TestBusinessFlow_E2E(t *testing.T) {
 
 		resp2, _ := http.DefaultClient.Do(req)
 		assert.Equal(t, http.StatusOK, resp2.StatusCode)
+	})
+}
+
+func TestAuthFlow_E2E(t *testing.T) {
+	cfg := config.Load()
+	db, err := database.New(cfg.DatabaseURL)
+	if err != nil {
+		t.Skip("DB not available")
+	}
+	defer db.Close()
+
+	_, _ = db.Exec("DELETE FROM users WHERE email = $1", "e2e-auth@test.ru")
+
+	jwtManager := jwt.NewJWTManager(cfg.JWTSecret)
+	userRepo := repository.NewUserRepository(db)
+	
+	srv := &Server{
+		Auth: &AuthHandler{
+			TokenGen: jwtManager,
+			Repo:     userRepo,
+		},
+		Room: &RoomHandler{Room: repository.NewRoomRepository(db)},
+	}
+
+	r := chi.NewRouter()
+
+		r.Group(func(r chi.Router) {
+		r.Use(middleware.Auth(cfg.JWTSecret))
+		
+		api.HandlerFromMux(srv, r)
+	})
+
+	r.Post("/register", srv.PostRegister)
+	r.Post("/login", srv.PostLogin)
+	r.Post("/dummyLogin", srv.PostDummyLogin)
+
+
+	ts := httptest.NewServer(r)
+	defer ts.Close()
+
+	var authToken string
+
+	t.Run("Register New User", func(t *testing.T) {
+		body := `{"email": "e2e-auth@test.ru", "password": "secure-password", "role": "admin"}`
+		req, _ := http.NewRequest("POST", ts.URL+"/register", bytes.NewBufferString(body))
+		req.Header.Set("Content-Type", "application/json")
+
+		resp, err := http.DefaultClient.Do(req)
+		assert.NoError(t, err)
+		assert.Equal(t, http.StatusCreated, resp.StatusCode)
+	})
+
+	t.Run("Login with New User", func(t *testing.T) {
+		body := `{"email": "e2e-auth@test.ru", "password": "secure-password"}`
+		req, _ := http.NewRequest("POST", ts.URL+"/login", bytes.NewBufferString(body))
+		req.Header.Set("Content-Type", "application/json")
+
+		resp, err := http.DefaultClient.Do(req)
+		assert.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+		var loginRes api.Token
+		err = json.NewDecoder(resp.Body).Decode(&loginRes)
+		assert.NoError(t, err)
+		assert.NotEmpty(t, loginRes.Token)
+		
+		authToken = loginRes.Token 
+	})
+
+	t.Run("Access Protected Route with Real JWT", func(t *testing.T) {
+		req, _ := http.NewRequest("GET", ts.URL+"/rooms/list", nil)
+		req.Header.Set("Authorization", "Bearer "+authToken)
+
+		resp, err := http.DefaultClient.Do(req)
+		assert.NoError(t, err)
+		assert.Equal(t, http.StatusOK, resp.StatusCode)
 	})
 }
