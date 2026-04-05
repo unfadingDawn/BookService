@@ -13,6 +13,9 @@ cover:
 	go test -coverpkg=./... -coverprofile=coverage.out ./...
 	go tool cover -func=coverage.out
 
+lint:
+	golangci-lint run ./...
+
 help:
 	@echo "Commands:"
 	@echo "  make up         - Start docker containers"
