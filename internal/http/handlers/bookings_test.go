@@ -35,7 +35,7 @@ func TestPostBookingsCreate_Mockery(t *testing.T) {
 			name: "Success - User can book",
 			role: "user",
 			setupMock: func(m *MockBookingRepository) {
-				m.On("Create", mock.Anything, testUserUUID, testSlotUUID.String()).
+				m.On("Create", mock.Anything, testUserUUID, testSlotUUID.String(), mock.Anything).
 					Return(&api.Booking{
 						Id:     testBookingUUID,
 						SlotId: testSlotUUID,
@@ -55,7 +55,7 @@ func TestPostBookingsCreate_Mockery(t *testing.T) {
 			name: "Conflict - Slot already booked",
 			role: "user",
 			setupMock: func(m *MockBookingRepository) {
-				m.On("Create", mock.Anything, testUserUUID, testSlotUUID.String()).
+				m.On("Create", mock.Anything, testUserUUID, testSlotUUID.String(), mock.Anything).
 					Return(nil, errors.New("slot already booked"))
 			},
 			expectedStatus: http.StatusConflict,

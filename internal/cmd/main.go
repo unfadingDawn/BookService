@@ -7,6 +7,7 @@ import (
 	"booking-service/internal/database"
 	"booking-service/internal/database/repository"
 	"booking-service/internal/http/api"
+	"booking-service/internal/pkg/conference"
 	"booking-service/internal/pkg/jwt"
 	"booking-service/internal/http/handlers"
 	"booking-service/internal/http/middleware"
@@ -43,7 +44,7 @@ func main() {
 	slotRepo := repository.NewSlotRepository(db)
 	slotHandler := &handlers.SlotHandler{Repo: slotRepo}
 	bookingRepo := repository.NewBookingRepository(db)
-	bookingHandler := &handlers.BookingHandler{Repo: bookingRepo}
+	bookingHandler := &handlers.BookingHandler{Repo: bookingRepo, ConfSrv: &conference.MockConferenceService{}}
 	serverWrapper := &handlers.Server{
 		Room: roomHandler,
 		Schedule: scheduleHandler,

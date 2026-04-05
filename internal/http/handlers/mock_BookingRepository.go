@@ -84,9 +84,9 @@ func (_c *MockBookingRepository_Cancel_Call) RunAndReturn(run func(context.Conte
 	return _c
 }
 
-// Create provides a mock function with given fields: ctx, userID, slotID
-func (_m *MockBookingRepository) Create(ctx context.Context, userID string, slotID string) (*api.Booking, error) {
-	ret := _m.Called(ctx, userID, slotID)
+// Create provides a mock function with given fields: ctx, userID, slotID, conferenceLink
+func (_m *MockBookingRepository) Create(ctx context.Context, userID string, slotID string, conferenceLink *string) (*api.Booking, error) {
+	ret := _m.Called(ctx, userID, slotID, conferenceLink)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Create")
@@ -94,19 +94,19 @@ func (_m *MockBookingRepository) Create(ctx context.Context, userID string, slot
 
 	var r0 *api.Booking
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, string, string) (*api.Booking, error)); ok {
-		return rf(ctx, userID, slotID)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, *string) (*api.Booking, error)); ok {
+		return rf(ctx, userID, slotID, conferenceLink)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, string, string) *api.Booking); ok {
-		r0 = rf(ctx, userID, slotID)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string, *string) *api.Booking); ok {
+		r0 = rf(ctx, userID, slotID, conferenceLink)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*api.Booking)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
-		r1 = rf(ctx, userID, slotID)
+	if rf, ok := ret.Get(1).(func(context.Context, string, string, *string) error); ok {
+		r1 = rf(ctx, userID, slotID, conferenceLink)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -123,13 +123,14 @@ type MockBookingRepository_Create_Call struct {
 //   - ctx context.Context
 //   - userID string
 //   - slotID string
-func (_e *MockBookingRepository_Expecter) Create(ctx interface{}, userID interface{}, slotID interface{}) *MockBookingRepository_Create_Call {
-	return &MockBookingRepository_Create_Call{Call: _e.mock.On("Create", ctx, userID, slotID)}
+//   - conferenceLink *string
+func (_e *MockBookingRepository_Expecter) Create(ctx interface{}, userID interface{}, slotID interface{}, conferenceLink interface{}) *MockBookingRepository_Create_Call {
+	return &MockBookingRepository_Create_Call{Call: _e.mock.On("Create", ctx, userID, slotID, conferenceLink)}
 }
 
-func (_c *MockBookingRepository_Create_Call) Run(run func(ctx context.Context, userID string, slotID string)) *MockBookingRepository_Create_Call {
+func (_c *MockBookingRepository_Create_Call) Run(run func(ctx context.Context, userID string, slotID string, conferenceLink *string)) *MockBookingRepository_Create_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(string), args[2].(string))
+		run(args[0].(context.Context), args[1].(string), args[2].(string), args[3].(*string))
 	})
 	return _c
 }
@@ -139,7 +140,7 @@ func (_c *MockBookingRepository_Create_Call) Return(_a0 *api.Booking, _a1 error)
 	return _c
 }
 
-func (_c *MockBookingRepository_Create_Call) RunAndReturn(run func(context.Context, string, string) (*api.Booking, error)) *MockBookingRepository_Create_Call {
+func (_c *MockBookingRepository_Create_Call) RunAndReturn(run func(context.Context, string, string, *string) (*api.Booking, error)) *MockBookingRepository_Create_Call {
 	_c.Call.Return(run)
 	return _c
 }

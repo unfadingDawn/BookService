@@ -15,7 +15,7 @@ func NewBookingRepository(db *sql.DB) *BookingRepository {
 	return &BookingRepository{db: db}
 }
 
-func (r *BookingRepository) Create(ctx context.Context, userID string, slotID string) (*api.Booking, error) {
+func (r *BookingRepository) Create(ctx context.Context, userID string, slotID string, conferenceLink *string) (*api.Booking, error) {
 	var startAt time.Time
 	err := r.db.QueryRowContext(ctx, "SELECT start_at FROM slots WHERE id = $1", slotID).Scan(&startAt)
 	if err != nil {
@@ -27,16 +27,14 @@ func (r *BookingRepository) Create(ctx context.Context, userID string, slotID st
 	}
 
 	query := `
-		INSERT INTO bookings (user_id, slot_id, status)
-		VALUES ($1, $2, 'active')
-		RETURNING id, user_id, slot_id, status
+        INSERT INTO bookings (user_id, slot_id, status, conference_link)
+        VALUES ($1, $2, 'active', $3)
+        RETURNING id, user_id, slot_id, status, conference_link
 	`
-
 	var b api.Booking
-	err = r.db.QueryRowContext(ctx, query, userID, slotID).Scan(
-		&b.Id, &b.UserId, &b.SlotId, &b.Status,
+	err = r.db.QueryRowContext(ctx, query, userID, slotID, conferenceLink).Scan(
+		&b.Id, &b.UserId, &b.SlotId, &b.Status, &b.ConferenceLink,
 	)
-
 	if err != nil {
 		return nil, err 
 	}

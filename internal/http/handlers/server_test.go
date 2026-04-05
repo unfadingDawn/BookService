@@ -29,7 +29,7 @@ func TestServer_Delegation(t *testing.T) {
 	
 	slotMock.On("GetAvailableSlots", mock.Anything, mock.Anything, mock.Anything).Return([]api.Slot{}, nil).Maybe()
 	
-	bookMock.On("Create", mock.Anything, mock.Anything, mock.Anything).Return(&api.Booking{}, nil).Maybe()
+	bookMock.On("Create", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(&api.Booking{}, nil).Maybe()
 	bookMock.On("GetAll", mock.Anything, mock.Anything, mock.Anything).Return([]api.Booking{}, 0, nil).Maybe()
 	bookMock.On("GetByUserID", mock.Anything, mock.Anything).Return([]api.Booking{}, nil).Maybe()
 	bookMock.On("Cancel", mock.Anything, mock.Anything, mock.Anything).Return(&api.Booking{}, nil).Maybe()

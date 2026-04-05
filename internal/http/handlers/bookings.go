@@ -3,6 +3,7 @@ package handlers
 import (
 	"booking-service/internal/http/api"
 	"booking-service/internal/http/middleware"
+	"booking-service/internal/pkg/conference"
 	"net/http"
 	"encoding/json"
 	"database/sql"
@@ -10,7 +11,7 @@ import (
 )
 
 type BookingRepository interface {
-	Create(ctx context.Context, userID string, slotID string) (*api.Booking, error)
+	Create(ctx context.Context, userID string, slotID string, conferenceLink *string) (*api.Booking, error)
 	GetAll(ctx context.Context, page, pageSize int) ([]api.Booking, int, error)
 	GetByUserID(ctx context.Context, userID string) ([]api.Booking, error)
 	Cancel(ctx context.Context, bookingID api.BookingIdPath, userID string) (*api.Booking, error)
@@ -19,6 +20,7 @@ type BookingRepository interface {
 
 type BookingHandler struct {
 	Repo BookingRepository
+	ConfSrv  conference.ConferenceService
 }
 
 func (h *BookingHandler) PostBookingsCreate(w http.ResponseWriter, r *http.Request) {
@@ -36,8 +38,19 @@ func (h *BookingHandler) PostBookingsCreate(w http.ResponseWriter, r *http.Reque
 		http.Error(w, "invalid request", http.StatusBadRequest)
 		return
 	}
+	
+	var confLink *string
+	
+	if req.CreateConferenceLink != nil && *req.CreateConferenceLink {
+        link, err := h.ConfSrv.CreateLink(r.Context(), req.SlotId.String())
+		if err != nil {
+		    http.Error(w, "failed to create conference link: "+err.Error(), http.StatusServiceUnavailable)
+		    return
+		}
+		confLink = &link
+	}
 
-	booking, err := h.Repo.Create(r.Context(), userID, req.SlotId.String())
+	booking, err := h.Repo.Create(r.Context(), userID, req.SlotId.String(), confLink)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			http.Error(w, "slot not found", http.StatusNotFound)
